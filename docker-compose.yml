@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: solucap-postgres
+    environment:
+      POSTGRES_DB: solucap_analytics
+      POSTGRES_USER: solucap
+      POSTGRES_PASSWORD: solucap2026
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    container_name: movidesk-backend
+    ports:
+      - "3000:3000"
+    environment:
+      PG_HOST: postgres
+      PG_PORT: 5432
+      PG_DB: solucap_analytics
+      PG_USER: solucap
+      PG_PASSWORD: solucap2026
+    depends_on:
+      - postgres
+
+  frontend:
+    build: ./frontend
+    container_name: movidesk-frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
